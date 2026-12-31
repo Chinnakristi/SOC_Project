@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC Sentinel - Security Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050b20;color:#e9eef8;font-family:Arial,sans-serif;font-size:13px}
+.topbar{height:70px;border-bottom:1px solid #202b43;display:flex;align-items:center;justify-content:space-between;padding:0 4.5%;background:#060c21}
+.logo{font-size:20px;font-weight:bold;color:white}
+.logo span{color:#55aaff}
+nav{display:flex;gap:10px;align-items:center}
+nav a{color:#8997b0;text-decoration:none;padding:11px 14px;border-radius:10px}
+nav a.active{color:white;background:#111d36;border:1px solid #293b5c}
+.profile{color:#d6deeb}
+.container{max-width:1450px;margin:auto;padding:30px 4.5%}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #26334d;border-radius:20px;overflow:hidden;background:#080e23;margin-bottom:19px}
+.metric{padding:22px 18px;border-right:1px solid #26334d}
+.metric:last-child{border:0}
+.metric-label{color:#a5b0c2;font-size:12px}
+.metric-line{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.metric-value{font-size:25px;color:white}
+.metric small{font-size:11px;color:#7f90aa}
+.spark{height:29px;display:flex;align-items:end;gap:4px}
+.spark i{width:8px;border-radius:2px 2px 0 0;display:block}
+.red{color:#ff626d}.yellow{color:#ffd45d}.blue{color:#62b6ff}.green{color:#55e88b}.purple{color:#aa7cff}
+.content-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:19px}
+.panel{background:#080e23;border:1px solid #26334d;border-radius:20px;padding:21px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-head h3{font-size:14px;font-weight:500;color:#dce5f2}
+.tag{border:1px solid #293954;padding:7px 11px;border-radius:15px;color:#aebbd0;font-size:11px}
+.map-area{height:250px;position:relative}
+.map-area svg{width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.legend span{color:#cbd5e1;font-size:11px}
+.dot{width:8px;height:8px;display:inline-block;border-radius:2px;margin-right:6px}
+.chart-area{height:250px;width:100%}
+.chart-area svg{width:100%;height:100%}
+.chart-legend{display:flex;justify-content:space-around;border-top:1px solid #202b43;margin:10px -21px -21px;padding:16px 5px}
+.chart-legend span{font-size:10px;color:#cbd5e1}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:19px;margin-top:19px}
+.rule{margin:20px 0}
+.rule-line{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:11px}
+.rule-line span:first-child{color:#d5deeb}
+.track{height:7px;background:#202a42;border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px}
+.alert{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #1e2941}
+.alert:last-child{border:0}
+.alert-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#1b2740;font-size:17px}
+.alert-info{flex:1;min-width:0}
+.alert-info strong{font-size:11px;font-weight:500}
+.alert-info small{display:block;color:#8494ad;margin-top:5px;font-size:10px}
+.pill{font-size:10px;border-radius:12px;padding:5px 8px;white-space:nowrap}
+.pill.high{color:#ff747d;border:1px solid #a33e4c}
+.pill.medium{color:#ffd45d;border:1px solid #876a2a}
+.asset{display:flex;align-items:center;gap:9px;margin:21px 0}
+.asset-icon{width:18px;color:#dce5f2}
+.asset-name{width:100px;color:#d1dbea;font-size:11px}
+.asset-track{flex:1;height:7px;background:#202a42;border-radius:8px;overflow:hidden}
+.asset-fill{height:100%;background:#60b4fa;border-radius:8px}
+.asset-number{color:#9cabc0;font-size:11px;width:27px;text-align:right}
+.footer{text-align:center;color:#65748e;font-size:11px;padding:22px}
+@media(max-width:950px){nav{display:none}.content-grid{grid-template-columns:1fr}.bottom-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.container{padding:18px 12px}.metrics{grid-template-columns:repeat(2,1fr)}.metric{border-bottom:1px solid #26334d}.map-area{height:190px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="logo">◈ <span>SOC</span> Sentinel</div>
+ <nav>
+  <a class="active" href="#">▦ Dashboard</a>
+  <a href="#analytics">◉ Analytics</a>
+  <a href="#incidents">♢ Incidents</a>
+  <a href="#alerts">⚑ Alerts</a>
+  <a href="#reports">▤ Compliance</a>
+ </nav>
+ <div class="profile">⌕ &nbsp; ♧ &nbsp; ◉ &nbsp; Security Analyst⌄</div>
+</header>
+
+<main class="container">
+
+<section class="metrics">
+ <div class="metric">
+  <div class="metric-label">Total Logs Analyzed</div>
+  <div class="metric-line">
+   <div class="metric-value">17</div>
+   <div class="spark">
+    <i style="height:12px;background:#ff626d"></i><i style="height:24px;background:#ff626d"></i><i style="height:17px;background:#ff626d"></i><i style="height:28px;background:#ff626d"></i><i style="height:15px;background:#ff626d"></i><i style="height:20px;background:#ff626d"></i>
+   </div>
+  </div>
+  <small>Authentication + Network</small>
+ </div>
+ <div class="metric">
+  <div class="metric-label">Unique Alerts</div>
+  <div class="metric-line">
+   <div class="metric-value">7</div>
+   <div class="spark">
+    <i style="height:15px;background:#62b6ff"></i><i style="height:26px;background:#62b6ff"></i><i style="height:17px;background:#62b6ff"></i><i style="height:23px;background:#62b6ff"></i><i style="height:13px;background:#62b6ff"></i><i style="height:25px;background:#62b6ff"></i>
+   </div>
+  </div>
+  <small>After duplicate removal</small>
+ </div>
+ <div class="metric">
+  <div class="metric-label">High Severity</div>
+  <div class="metric-line">
+   <div class="metric-value red">2</div>
+   <div class="spark">
+    <i style="height:15px;background:#ffd45d"></i><i style="height:26px;background:#ffd45d"></i><i style="height:19px;background:#ffd45d"></i><i style="height:28px;background:#ffd45d"></i><i style="height:14px;background:#ffd45d"></i><i style="height:22px;background:#ffd45d"></i>
+   </div>
+  </div>
+  <small>Requires investigation</small>
+ </div>
+ <div class="metric">
+  <div class="metric-label">Medium Severity</div>
+  <div class="metric-line">
+   <div class="metric-value yellow">5</div>
+   <div class="spark">
+    <i style="height:13px;background:#55e88b"></i><i style="height:23px;background:#55e88b"></i><i style="height:27px;background:#55e88b"></i><i style="height:17px;background:#55e88b"></i><i style="height:24px;background:#55e88b"></i><i style="height:15px;background:#55e88b"></i>
+   </div>
+  </div>
+  <small>Security review required</small>
+ </div>
+ <div class="metric">
+  <div class="metric-label">Monitored Log Sources</div>
+  <div class="metric-line">
+   <div class="metric-value purple">2</div>
+   <div class="spark">
+    <i style="height:13px;background:#aa7cff"></i><i style="height:25px;background:#aa7cff"></i><i style="height:17px;background:#aa7cff"></i><i style="height:27px;background:#aa7cff"></i><i style="height:19px;background:#aa7cff"></i><i style="height:14px;background:#aa7cff"></i>
+   </div>
+  </div>
+  <small>Auth and Network logs</small>
+ </div>
+</section>
+
+<section class="content-grid" id="analytics">
+
+<div class="panel">
+ <div class="panel-head">
+  <h3>Global Threat Map</h3>
+  <span class="tag"><span class="green">●</span> Sample View⌄</span>
+ </div>
+
+ <div class="map-area">
+  <svg viewBox="0 0 700 260" preserveAspectRatio="xMidYMid meet">
+   <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+     <circle cx="2" cy="2" r="1.25" fill="#64748b" opacity=".7"/>
+    </pattern>
+    <clipPath id="continents">
+     <path d="M45 65 L75 35 125 25 165 42 190 30 225 48 230 75 205 90 195 120 170 135 160 170 135 190 120 160 95 145 80 115 55 105Z"/>
+     <path d="M175 155 L210 160 225 190 215 220 200 250 185 230 180 200Z"/>
+     <path d="M290 45 L330 30 365 38 380 60 360 80 340 75 325 95 300 85Z"/>
+     <path d="M330 100 L375 90 410 115 405 155 385 190 360 220 340 195 320 160 315 125Z"/>
+     <path d="M365 35 L415 20 470 25 515 42 560 35 620 60 650 90 625 115 580 105 555 125 520 110 490 130 465 100 430 95 410 70 380 75Z"/>
+     <path d="M530 165 L565 155 600 170 610 195 585 220 550 210 530 190Z"/>
+    </clipPath>
+   </defs>
+   <g clip-path="url(#continents)">
+    <rect width="700" height="260" fill="url(#dots)"/>
+    <g>
+     <circle cx="145" cy="80" r="2" fill="#ff626d"/><circle cx="190" cy="105" r="2" fill="#ffd45d"/>
+     <circle cx="350" cy="65" r="2" fill="#55aaff"/><circle cx="470" cy="80" r="2" fill="#55e88b"/>
+     <circle cx="210" cy="75" r="2" fill="#ffd45d"/><circle cx="385" cy="120" r="2" fill="#ff626d"/>
+     <circle cx="515" cy="95" r="2" fill="#55aaff"/><circle cx="560" cy="80" r="2" fill="#ffd45d"/>
+     <circle cx="115" cy="95" r="2" fill="#55aaff"/><circle cx="180" cy="55" r="2" fill="#55e88b"/>
+     <circle cx="430" cy="60" r="2" fill="#ffd45d"/><circle cx="590" cy="100" r="2" fill="#ff626d"/>
+     <circle cx="160" cy="120" r="2" fill="#55e88b"/><circle cx="370" cy="145" r="2" fill="#55aaff"/>
+     <circle cx="495" cy="65" r="2" fill="#ff626d"/><circle cx="580" cy="185" r="2" fill="#55e88b"/>
+    </g>
+   </g>
+  </svg>
+ </div>
+
+ <div class="legend">
+  <span><i class="dot" style="background:#ff626d"></i>High Risk</span>
+  <span><i class="dot" style="background:#ffd45d"></i>Medium Risk</span>
+  <span><i class="dot" style="background:#62b6ff"></i>Low Risk</span>
+  <span><i class="dot" style="background:#55e88b"></i>Protected</span>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="panel-head">
+  <h3>Threat Activity</h3>
+  <span class="tag">Analysis Overview⌄</span>
+ </div>
+ <div class="chart-area">
+  <svg viewBox="0 0 450 250" preserveAspectRatio="none">
+   <defs>
+    <linearGradient id="redArea" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#ff626d" stop-opacity=".3"/>
+     <stop offset="100%" stop-color="#ff626d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="blueArea" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#62b6ff" stop-opacity=".3"/>
+     <stop offset="100%" stop-color="#62b6ff" stop-opacity="0"/>
+    </linearGradient>
+   </defs>
+   <g stroke="#202b43" stroke-width="1">
+    <path d="M35 25H430 M35 70H430 M35 115H430 M35 160H430"/>
+    <path d="M35 20V180 M130 20V180 M225 20V180 M320 20V180 M415 20V180"/>
+   </g>
+   <g fill="#8190aa" font-size="10">
+    <text x="4" y="28">7</text><text x="4" y="73">5</text><text x="4" y="118">3</text><text x="4" y="163">1</text>
+    <text x="25" y="202">Start</text><text x="185" y="202">Analysis</text><text x="390" y="202">End</text>
+   </g>
+   <path d="M35 130 L85 100 L130 115 L180 65 L225 85 L275 45 L320 70 L370 40 L415 55 L415 180 L35 180Z" fill="url(#blueArea)"/>
+   <path d="M35 145 L85 130 L130 150 L180 110 L225 130 L275 105 L320 145 L370 115 L415 135 L415 180 L35 180Z" fill="url(#redArea)"/>
+   <polyline points="35,130 85,100 130,115 180,65 225,85 275,45 320,70 370,40 415,55" fill="none" stroke="#62b6ff" stroke-width="2.5"/>
+   <polyline points="35,145 85,130 130,150 180,110 225,130 275,105 320,145 370,115 415,135" fill="none" stroke="#ff626d" stroke-width="2.5"/>
+   <polyline points="35,100 85,115 130,75 180,90 225,65 275,95 320,55 370,75 415,60" fill="none" stroke="#ffd45d" stroke-width="2"/>
+   <polyline points="35,80 85,65 130,95 180,80 225,105 275,75 320,90 370,60 415,85" fill="none" stroke="#55e88b" stroke-width="2"/>
+  </svg>
+ </div>
+ <div class="chart-legend">
+  <span><i class="dot" style="background:#ff626d"></i>High</span>
+  <span><i class="dot" style="background:#ffd45d"></i>Medium</span>
+  <span><i class="dot" style="background:#62b6ff"></i>Logs</span>
+  <span><i class="dot" style="background:#55e88b"></i>Validated</span>
+ </div>
+</div>
+</section>
+
+<section class="bottom-grid">
+
+<div class="panel">
+ <div class="panel-head"><h3>Top Detection Rules</h3><span class="blue">View All</span></div>
+ <div class="rule">
+  <div class="rule-line"><span>Brute Force Suspected</span><span>1</span></div>
+  <div class="track"><div class="fill" style="width:90%;background:#ff626d"></div></div>
+ </div>
+ <div class="rule">
+  <div class="rule-line"><span>Suspicious Port Connection</span><span>2</span></div>
+  <div class="track"><div class="fill" style="width:75%;background:#ffd45d"></div></div>
+ </div>
+ <div class="rule">
+  <div class="rule-line"><span>Repeated Network Connection</span><span>2</span></div>
+  <div class="track"><div class="fill" style="width:75%;background:#62b6ff"></div></div>
+ </div>
+ <div class="rule">
+  <div class="rule-line"><span>Root Login Success</span><span>1</span></div>
+  <div class="track"><div class="fill" style="width:50%;background:#55e88b"></div></div>
+ </div>
+ <div class="rule">
+  <div class="rule-line"><span>Invalid User Attempt</span><span>1</span></div>
+  <div class="track"><div class="fill" style="width:50%;background:#aa7cff"></div></div>
+ </div>
+</div>
+
+<div class="panel" id="alerts">
+ <div class="panel-head"><h3>Recent Alerts</h3><span class="blue">View All</span></div>
+ <div class="alert">
+  <div class="alert-icon">⚠</div>
+  <div class="alert-info"><strong>Brute force suspected</strong><small>203.0.113.50</small></div>
+  <span class="pill high">High</span>
+ </div>
+ <div class="alert">
+  <div class="alert-icon">♢</div>
+  <div class="alert-info"><strong>Root login detected</strong><small>192.0.2.10</small></div>
+  <span class="pill high">High</span>
+ </div>
+ <div class="alert">
+  <div class="alert-icon">⚑</div>
+  <div class="alert-info"><strong>Invalid user attempt</strong><small>198.51.100.25</small></div>
+  <span class="pill medium">Medium</span>
+ </div>
+ <div class="alert">
+  <div class="alert-icon">⌁</div>
+  <div class="alert-info"><strong>Suspicious port activity</strong><small>203.0.113.70</small></div>
+  <span class="pill medium">Medium</span>
+ </div>
+</div>
+
+<div class="panel" id="incidents">
+ <div class="panel-head"><h3>Connected Log Sources</h3><span class="blue">View All</span></div>
+ <div class="asset">
+  <span class="asset-icon">☁</span><span class="asset-name">Authentication</span>
+  <div class="asset-track"><div class="asset-fill" style="width:100%"></div></div><span class="asset-number">9</span>
+ </div>
+ <div class="asset">
+  <span class="asset-icon">▣</span><span class="asset-name">Network Logs</span>
+  <div class="asset-track"><div class="asset-fill" style="width:89%"></div></div><span class="asset-number">8</span>
+ </div>
+ <div class="asset">
+  <span class="asset-icon">▤</span><span class="asset-name">Analyzed Logs</span>
+  <div class="asset-track"><div class="asset-fill" style="width:100%"></div></div><span class="asset-number">17</span>
+ </div>
+ <div class="asset">
+  <span class="asset-icon">⚑</span><span class="asset-name">Unique Alerts</span>
+  <div class="asset-track"><div class="asset-fill" style="width:41%"></div></div><span class="asset-number">7</span>
+ </div>
+</div>
+
+</section>
+
+<div class="footer" id="reports">SOC Sentinel · Security Operations Center · SOC Detection Engineering Project</div>
+</main>
+</body>
+</html>

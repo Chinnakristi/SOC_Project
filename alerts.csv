@@ -1,0 +1,8 @@
+severity,rule,source_ip,details
+HIGH,BRUTE_FORCE_SUSPECTED,203.0.113.50,5 failed login attempts detected
+MEDIUM,INVALID_USER_ATTEMPT,198.51.100.25,Invalid username: test
+HIGH,ROOT_LOGIN_SUCCESS,192.0.2.10,Successful root login requires investigation
+MEDIUM,SUSPICIOUS_PORT_CONNECTION,198.51.100.25,Connection observed on port 8080
+MEDIUM,SUSPICIOUS_PORT_CONNECTION,203.0.113.70,Connection observed on port 23
+MEDIUM,REPEATED_NETWORK_CONNECTION,203.0.113.50,3 connections observed on port 22
+MEDIUM,REPEATED_NETWORK_CONNECTION,203.0.113.70,3 connections observed on port 23

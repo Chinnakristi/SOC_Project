@@ -1,0 +1,68 @@
+=======================================================
+       SOC SECURITY ANALYSIS REPORT
+=======================================================
+Generated On: 2026-12-31 10:58:00
+
+1. LOG ANALYSIS SUMMARY
+Total logs analyzed: 17
+Total unique alerts: 7
+
+2. ALERT SEVERITY SUMMARY
+HIGH alerts: 2
+MEDIUM alerts: 5
+LOW alerts: 0
+
+3. SUSPICIOUS SOURCE IP ADDRESSES
+- 192.0.2.10
+- 198.51.100.25
+- 203.0.113.50
+- 203.0.113.70
+
+4. DETECTED SECURITY EVENTS
+
+Severity: HIGH
+Detection Rule: BRUTE_FORCE_SUSPECTED
+Source IP: 203.0.113.50
+Details: 5 failed login attempts detected
+
+Severity: MEDIUM
+Detection Rule: INVALID_USER_ATTEMPT
+Source IP: 198.51.100.25
+Details: Invalid username: test
+
+Severity: HIGH
+Detection Rule: ROOT_LOGIN_SUCCESS
+Source IP: 192.0.2.10
+Details: Successful root login requires investigation
+
+Severity: MEDIUM
+Detection Rule: SUSPICIOUS_PORT_CONNECTION
+Source IP: 198.51.100.25
+Details: Connection observed on port 8080
+
+Severity: MEDIUM
+Detection Rule: SUSPICIOUS_PORT_CONNECTION
+Source IP: 203.0.113.70
+Details: Connection observed on port 23
+
+Severity: MEDIUM
+Detection Rule: REPEATED_NETWORK_CONNECTION
+Source IP: 203.0.113.50
+Details: 3 connections observed on port 22
+
+Severity: MEDIUM
+Detection Rule: REPEATED_NETWORK_CONNECTION
+Source IP: 203.0.113.70
+Details: 3 connections observed on port 23
+
+5. SECURITY RECOMMENDATIONS
+- Investigate repeated failed login attempts.
+- Verify unauthorized username attempts.
+- Review successful root login activity.
+- Investigate unusual network port connections.
+- Monitor repeated connections from suspicious IPs.
+- Maintain regular log monitoring and review.
+
+=======================================================
+             END OF REPORT
+=======================================================
